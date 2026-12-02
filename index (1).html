@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+</head>
+
+<body>
+  
+</body>
+
+</html><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gas Bill Update & Payment Portal</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #f0f4f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 440px;
+      padding: 28px;
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .header h2 {
+      color: #1a202c;
+      font-size: 21px;
+      margin-bottom: 5px;
+    }
+
+    .header p {
+      color: #718096;
+      font-size: 13.5px;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #4a5568;
+      margin-bottom: 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e0;
+      border-radius: 8px;
+      font-size: 14.5px;
+      color: #2d3748;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: #2b6cb0;
+      box-shadow: 0 0 0 3px rgba(43, 108, 176, 0.12);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    .row-2 {
+      display: flex;
+      gap: 12px;
+    }
+
+    .row-2 .form-group {
+      flex: 1;
+    }
+
+    button {
+      width: 100%;
+      padding: 13px;
+      background-color: #2b6cb0;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15.5px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: background-color 0.2s;
+    }
+
+    button:hover {
+      background-color: #2c5282;
+    }
+
+    button:disabled {
+      background-color: #90cdf4;
+      cursor: not-allowed;
+    }
+
+    /* Conditional Consumer ID Field */
+    #consumerIdGroup {
+      display: none;
+    }
+
+    /* Payment Section Styles */
+    .payment-banner {
+      background: #ebf8ff;
+      border: 1px solid #bee3f8;
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .payment-banner .info span {
+      display: block;
+      font-size: 12px;
+      color: #4a5568;
+    }
+
+    .payment-banner .info strong {
+      font-size: 14px;
+      color: #2b6cb0;
+    }
+
+    .payment-banner .amount {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1a202c;
+    }
+
+    .tabs {
+      display: flex;
+      background: #edf2f7;
+      padding: 4px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 9px 6px;
+      margin: 0;
+      background: transparent;
+      color: #4a5568;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 6px;
+    }
+
+    .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: #2b6cb0;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.06);
+    }
+
+    .secure-note {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #718096;
+      margin-top: 14px;
+    }
+
+    .back-link {
+      display: block;
+      text-align: center;
+      margin-top: 14px;
+      font-size: 13px;
+      color: #718096;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .back-link:hover {
+      color: #2b6cb0;
+      text-decoration: underline;
+    }
+
+    /* Views Visibility */
+    #paymentContainer, #statusContainer {
+      display: none;
+    }
+
+    /* Reference-Styled Gas Bill Update Screen */
+    .status-screen {
+      text-align: center;
+      padding: 6px 0;
+    }
+
+    .flame-badge {
+      width: 78px;
+      height: 78px;
+      background-color: #e51c23;
+      color: #ffffff;
+      border-radius: 50%;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 10px rgba(229, 28, 35, 0.25);
+    }
+
+    .flame-icon {
+      font-size: 26px;
+      line-height: 1;
+    }
+
+    .flame-text {
+      font-size: 7.5px;
+      font-weight: 700;
+      line-height: 1.15;
+      margin-top: 2px;
+      max-width: 66px;
+    }
+
+    .status-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: #111111;
+      padding-bottom: 14px;
+      border-bottom: 1.5px solid #333333;
+      margin-bottom: 18px;
+    }
+
+    .notice-box {
+      background-color: #bdbdbd;
+      border-top: 5px solid #2e8b3c;
+      border-radius: 12px;
+      padding: 20px 16px 26px;
+      margin-bottom: 22px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    .notice-heading {
+      color: #d32f2f;
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+
+    .notice-line {
+      color: #222222;
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .notice-thanks {
+      color: #111111;
+      font-size: 16.5px;
+      font-weight: 700;
+      margin-top: 6px;
+      margin-bottom: 16px;
+    }
+
+    .notice-dept {
+      color: #111111;
+      font-size: 18px;
+      font-weight: 800;
+      text-align: left;
+      padding-left: 6px;
+    }
+
+    .retry-link {
+      display: inline-block;
+      color: #9aa0a6;
+      font-size: 15px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      margin-top: 4px;
+      transition: color 0.2s;
+    }
+
+    .retry-link:hover {
+      color: #2b6cb0;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <!-- STEP 1: LPG FORM -->
+    <div id="formContainer">
+      <div class="header">
+        <h2>LPG Gas Service</h2>
+        <p>Enter your basic details to proceed</p>
+      </div>
+
+      <form id="lpgForm">
+        <div class="form-group">
+          <label for="fullName">Full Name</label>
+          <input type="text" id="fullName" placeholder="e.g. Rahul Sharma" required>
+        </div>
+
+        <div class="form-group">
+          <label for="mobile">Mobile Number</label>
+          <input type="tel" id="mobile" placeholder="10-digit mobile number" pattern="[0-9]{10}" maxlength="10" required>
+        </div>
+
+        <div class="form-group">
+          <label for="provider">Gas Provider</label>
+          <select id="provider" required>
+            <option value="" disabled selected>Select Provider</option>
+            <option value="Indane Gas">Indane Gas</option>
+            <option value="HP Gas">HP Gas</option>
+            <option value="Bharat Gas">Bharat Gas</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="serviceType">Request Type</label>
+          <select id="serviceType" onchange="toggleConsumerId()" required>
+            <option value="New Connection">New Connection</option>
+            <option value="Cylinder Refill">Cylinder Refill (14.2 kg)</option>
+            <option value="Address Update">Address Update</option>
+            <option value="Update Gas Bill eKYC">Update Gas Bill eKYC</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="consumerIdGroup">
+          <label for="consumerId">Consumer ID</label>
+          <input type="text" id="consumerId" placeholder="Enter your Consumer ID">
+        </div>
+
+        <div class="form-group">
+          <label for="address">Delivery Address</label>
+          <textarea id="address" placeholder="House No, Street, Area, PIN Code" required></textarea>
+        </div>
+
+        <button type="submit">Proceed to Pay ₹5</button>
+      </form>
+    </div>
+
+    <!-- STEP 2: PAYMENT GATEWAY -->
+    <div id="paymentContainer">
+      <div class="header">
+        <h2 id="paymentHeaderTitle">Application Fee Payment</h2>
+        <p id="paymentHeaderSubtitle">Pay ₹5.00 to finalize your request</p>
+      </div>
+
+      <div class="payment-banner" id="processingFeeBanner">
+        <div class="info">
+          <span id="payBannerReason">Form Processing Fee</span>
+          <strong id="payBannerService">LPG Service Request</strong>
+        </div>
+        <div class="amount">₹5.00</div>
+      </div>
+
+      <!-- Payment Method Tabs -->
+      <div class="tabs">
+        <button type="button" class="tab-btn active" onclick="switchTab('debit', this)">Debit Card</button>
+        <button type="button" class="tab-btn" onclick="switchTab('credit', this)">Credit Card</button>
+        <button type="button" class="tab-btn" onclick="switchTab('netbanking', this)">Net Banking</button>
+      </div>
+
+      <!-- Card Payment Form (Shared for Debit & Credit) -->
+      <form id="cardPaymentForm">
+        <div class="form-group">
+          <label id="cardLabel">Debit Card Number</label>
+          <input type="text" id="cardNumber" placeholder="XXXX XXXX XXXX XXXX" maxlength="19" required>
+        </div>
+
+        <div class="form-group">
+          <label>Cardholder Name</label>
+          <input type="text" id="cardHolder" placeholder="Name on card" required>
+        </div>
+
+        <div class="row-2">
+          <div class="form-group">
+            <label>Expiry Date</label>
+            <input type="text" id="cardExpiry" placeholder="MM/YY" maxlength="5" required>
+          </div>
+          <div class="form-group">
+            <label>CVV</label>
+            <input type="password" id="cardCvv" placeholder="•••" maxlength="3" pattern="[0-9]{3}" required>
+          </div>
+        </div>
+
+        <button type="submit" id="payCardBtn">Pay ₹5.00 Securely</button>
+      </form>
+
+      <!-- Net Banking Form -->
+      <form id="netBankingForm" style="display: none;">
+        <div class="form-group">
+          <label for="bankSelect">Select Your Bank</label>
+          <select id="bankSelect" required>
+            <option value="" disabled selected>-- Choose Popular Bank --</option>
+            <option value="State Bank of India">State Bank of India (SBI)</option>
+            <option value="HDFC Bank">HDFC Bank</option>
+            <option value="ICICI Bank">ICICI Bank</option>
+            <option value="Axis Bank">Axis Bank</option>
+            <option value="Punjab National Bank">Punjab National Bank (PNB)</option>
+            <option value="Kotak Mahindra Bank">Kotak Mahindra Bank</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="netUserId">Customer ID / User ID</label>
+          <input type="text" id="netUserId" placeholder="Enter Net Banking User ID" required>
+        </div>
+
+        <button type="submit" id="payNetBtn">Proceed & Pay ₹5.00</button>
+      </form>
+
+      <div class="secure-note">
+        🔒 256-bit SSL Encrypted Payment Gateway
+      </div>
+      <a class="back-link" onclick="goBackToForm()">← Edit Application Details</a>
+    </div>
+
+    <!-- STEP 3: GAS BILL UPDATE / SERVER STATUS SCREEN -->
+    <div id="statusContainer" class="status-screen">
+      <div class="flame-badge">
+        <div class="flame-icon">🔥</div>
+        <div class="flame-text">Gas Bill Payment Online</div>
+      </div>
+
+      <h2 class="status-title">Gas Bill Update</h2>
+
+      <div class="notice-box">
+        <div class="notice-heading">Important Note</div>
+        <p class="notice-line">Bank Server is not Reachable...</p>
+        <p class="notice-line">Please try again with another bank...</p>
+        <p class="notice-thanks">Thank you, <span id="statusUserName">User</span></p>
+        <div class="notice-dept">~.MNGI.Department</div>
+      </div>
+
+      <a class="retry-link" onclick="retryPaymentMethod()">Try another payment method</a>
+    </div>
+  </div>
+
+  <script>
+    let currentPaymentMode = 'Debit Card';
+    let userData = {};
+
+    const formContainer = document.getElementById('formContainer');
+    const paymentContainer = document.getElementById('paymentContainer');
+    const statusContainer = document.getElementById('statusContainer');
+
+    // Toggle Consumer ID when "Update Gas Bill eKYC" is selected
+    function toggleConsumerId() {
+      const serviceSelect = document.getElementById('serviceType');
+      const consumerGroup = document.getElementById('consumerIdGroup');
+      const consumerInput = document.getElementById('consumerId');
+
+      if (serviceSelect.value === 'Update Gas Bill eKYC') {
+        consumerGroup.style.display = 'block';
+        consumerInput.required = true;
+      } else {
+        consumerGroup.style.display = 'none';
+        consumerInput.required = false;
+        consumerInput.value = '';
+      }
+    }
+
+    // Step 1: Handle Form Submit -> Move to Payment
+    document.getElementById('lpgForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      userData = {
+        name: document.getElementById('fullName').value.trim(),
+        mobile: document.getElementById('mobile').value,
+        provider: document.getElementById('provider').value,
+        service: document.getElementById('serviceType').value,
+        consumerId: document.getElementById('consumerId').value.trim()
+      };
+
+      const payBannerReason = document.getElementById('payBannerReason');
+      const paymentHeaderTitle = document.getElementById('paymentHeaderTitle');
+
+      if (userData.service === 'New Connection') {
+        payBannerReason.textContent = 'Form Processing Fee';
+        paymentHeaderTitle.textContent = 'Application Fee Payment';
+      } else if (userData.service === 'Update Gas Bill eKYC') {
+        payBannerReason.textContent = 'To Update Your Bill / eKYC';
+        paymentHeaderTitle.textContent = 'Bill & eKYC Update Payment';
+      } else {
+        payBannerReason.textContent = 'Service Request Fee';
+        paymentHeaderTitle.textContent = 'Service Fee Payment';
+      }
+
+      document.getElementById('payBannerService').textContent = `${userData.provider} - ${userData.service}`;
+      document.getElementById('cardHolder').value = userData.name;
+
+      formContainer.style.display = 'none';
+      paymentContainer.style.display = 'block';
+    });
+
+    // Switch Payment Tabs
+    function switchTab(mode, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const cardForm = document.getElementById('cardPaymentForm');
+      const netForm = document.getElementById('netBankingForm');
+
+      if (mode === 'debit') {
+        currentPaymentMode = 'Debit Card';
+        document.getElementById('cardLabel').textContent = 'Debit Card Number';
+        cardForm.style.display = 'block';
+        netForm.style.display = 'none';
+      } else if (mode === 'credit') {
+        currentPaymentMode = 'Credit Card';
+        document.getElementById('cardLabel').textContent = 'Credit Card Number';
+        cardForm.style.display = 'block';
+        netForm.style.display = 'none';
+      } else {
+        currentPaymentMode = 'Net Banking';
+        cardForm.style.display = 'none';
+        netForm.style.display = 'block';
+      }
+    }
+
+    // Format Card Number with spaces
+    document.getElementById('cardNumber').addEventListener('input', function(e) {
+      let val = e.target.value.replace(/\D/g, '');
+      val = val.replace(/(.{4})/g, '$1 ').trim();
+      e.target.value = val;
+    });
+
+    // Format Expiry MM/YY
+    document.getElementById('cardExpiry').addEventListener('input', function(e) {
+      let val = e.target.value.replace(/\D/g, '');
+      if (val.length >= 2) {
+        val = val.substring(0, 2) + '/' + val.substring(2, 4);
+      }
+      e.target.value = val;
+    });
+
+    // Show Gas Bill Update Screen after Payment Attempt
+    function showServerStatus(btnElement) {
+      const originalText = btnElement.textContent;
+      btnElement.disabled = true;
+      btnElement.textContent = 'Processing Payment...';
+
+      setTimeout(() => {
+        btnElement.disabled = false;
+        btnElement.textContent = originalText;
+
+        document.getElementById('statusUserName').textContent = userData.name || 'User';
+
+        paymentContainer.style.display = 'none';
+        statusContainer.style.display = 'block';
+      }, 1200);
+    }
+
+    // Step 2A: Card Submit
+    document.getElementById('cardPaymentForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      showServerStatus(document.getElementById('payCardBtn'));
+    });
+
+    // Step 2B: Net Banking Submit
+    document.getElementById('netBankingForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      showServerStatus(document.getElementById('payNetBtn'));
+    });
+
+    function goBackToForm() {
+      paymentContainer.style.display = 'none';
+      formContainer.style.display = 'block';
+    }
+
+    function retryPaymentMethod() {
+      statusContainer.style.display = 'none';
+      paymentContainer.style.display = 'block';
+    }
+  </script>
+
+</body>
+</html>
